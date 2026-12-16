@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <!--
+    Если приложение лежит не в корне сайта (например, на GitHub Pages в
+    /zamer/), сборка подставляет сюда правильный базовый путь:
+      flutter build web --release --base-href /zamer/
+  -->
+  <base href="/zamer/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Замерочный лист межкомнатных дверей: A4-бланк «Клён», расчёт по прайсу, PDF и фотографии. Работает офлайн.">
+  <!--
+    Без viewport-fit=cover: в установленном приложении iOS и Android сами
+    отступают содержимое от статус-бара, поэтому заголовок не уезжает под
+    Dynamic Island и «островок» не перекрывает кнопки.
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <!-- Цвет адресной строки и системной панели -->
+  <meta name="theme-color" content="#1565C0">
+  <meta name="color-scheme" content="light">
+
+  <!-- Установка на iPhone: Safari → «Поделиться» → «На экран «Домой»» -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Замер">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <meta name="application-name" content="Замер дверей">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- Установка на Android: Chrome → «Установить приложение» -->
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <title>Замер дверей</title>
+
+  <style>
+    /* Приложение занимает весь экран; «резиновый» скролл и вспышка белого
+       фона при запуске выключены — лист замера рисуется на светлом фоне. */
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #F5F7FB;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
+    }
+    body { overflow: hidden; }
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: #F5F7FB;
+      color: #17243C;
+      font: 500 16px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      transition: opacity .25s ease;
+      z-index: 10;
+    }
+    #loading img { width: 96px; height: 96px; }
+    #loading.hidden { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <!-- Экран ожидания, пока грузятся файлы приложения. Убирается после старта. -->
+  <div id="loading">
+    <img src="icons/Icon-192.png" alt="">
+    <div>Замер дверей</div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('loading');
+      if (splash) {
+        splash.className = 'hidden';
+        setTimeout(function () { splash.remove(); }, 300);
+      }
+    });
+  </script>
+  <!--
+    Офлайн-режим. Штатный воркер Flutter отключён в flutter_bootstrap.js:
+    он больше не кэширует приложение. sw.js держит кэш оболочки и файлов
+    приложения, включая CanvasKit, поэтому «в самолёте» приложение
+    открывается и работает полностью.
+  -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker
+          .register('sw.js', { scope: './', updateViaCache: 'none' })
+          .catch(function (error) {
+            console.warn('Офлайн-режим недоступен:', error);
+          });
+      });
+    }
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
